@@ -1,0 +1,284 @@
+<div class="test-metrics-container">
+  <!-- Header -->
+  <header class="metrics-header">
+    <button class="back-btn" (click)="goBack()">← Back to Dashboard</button>
+    <h1>Test Coverage & Quality Metrics</h1>
+    @if (selectedOrg) {
+      <div class="org-info">
+        <img [src]="selectedOrg.avatar_url" [alt]="selectedOrg.login" />
+        <span>{{ selectedOrg.login }}</span>
+      </div>
+    }
+  </header>
+
+  <!-- Controls -->
+  <div class="controls-section">
+    <div class="date-filters">
+      <button 
+        [class.active]="dateRange() === '7'"
+        (click)="onDateRangeChange('7')">
+        Last 7 Days
+      </button>
+      <button 
+        [class.active]="dateRange() === '30'"
+        (click)="onDateRangeChange('30')">
+        Last 30 Days
+      </button>
+      <button 
+        [class.active]="dateRange() === '90'"
+        (click)="onDateRangeChange('90')">
+        Last 90 Days
+      </button>
+    </div>
+
+    <div class="export-buttons">
+      <button class="export-btn" (click)="exportJSON()">
+        📥 Export JSON
+      </button>
+      <button class="export-btn" (click)="exportCSV()">
+        📊 Export CSV
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading test metrics...</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-message">
+      <p>{{ error() }}</p>
+    </div>
+  }
+
+  @if (!loading() && metrics()) {
+    <div class="metrics-content">
+      
+      <!-- Test Coverage Summary -->
+      <div class="summary-card">
+        <h2>📋 Test Coverage Overview</h2>
+        <div class="summary-grid">
+          <div class="summary-item highlight">
+            <span class="icon">📊</span>
+            <div class="content">
+              <span class="label">Coverage</span>
+              <span class="value">{{ metrics()!.testCoverage.coveragePercentage }}%</span>
+              <span class="change positive">+{{ metrics()!.testCoverage.coverageChange }}%</span>
+            </div>
+          </div>
+          <div class="summary-item">
+            <span class="icon">✅</span>
+            <div class="content">
+              <span class="label">Total Tests</span>
+              <span class="value">{{ metrics()!.testCoverage.totalTests }}</span>
+            </div>
+          </div>
+          <div class="summary-item">
+            <span class="icon">🤖</span>
+            <div class="content">
+              <span class="label">Copilot Generated</span>
+              <span class="value">{{ metrics()!.copilotTestContribution.testsGeneratedByCopilot }}</span>
+              <span class="badge">{{ metrics()!.copilotTestContribution.contributionPercentage }}%</span>
+            </div>
+          </div>
+          <div class="summary-item">
+            <span class="icon">📁</span>
+            <div class="content">
+              <span class="label">Test Files</span>
+              <span class="value">{{ metrics()!.testCoverage.testFiles }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Coverage Details -->
+      <div class="metrics-section">
+        <h2>Test Coverage Details</h2>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon">➕</div>
+            <div class="metric-content">
+              <span class="metric-label">Tests Added</span>
+              <span class="metric-value success">{{ metrics()!.testCoverage.testsAdded }}</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">✏️</div>
+            <div class="metric-content">
+              <span class="metric-label">Tests Modified</span>
+              <span class="metric-value">{{ metrics()!.testCoverage.testsModified }}</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">➖</div>
+            <div class="metric-content">
+              <span class="metric-label">Tests Deleted</span>
+              <span class="metric-value">{{ metrics()!.testCoverage.testsDeleted }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Quality Metrics -->
+      <div class="metrics-section">
+        <h2>Test Quality Metrics</h2>
+        <div class="metrics-grid">
+          <div class="metric-card highlight">
+            <div class="metric-icon">✅</div>
+            <div class="metric-content">
+              <span class="metric-label">Pass Rate</span>
+              <span class="metric-value">{{ metrics()!.testQuality.passRate }}%</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">⏱️</div>
+            <div class="metric-content">
+              <span class="metric-label">Avg Duration</span>
+              <span class="metric-value">{{ metrics()!.testQuality.averageTestDuration }}ms</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">⚠️</div>
+            <div class="metric-content">
+              <span class="metric-label">Flaky Tests</span>
+              <span class="metric-value">{{ metrics()!.testQuality.flakyTests }}</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">📏</div>
+            <div class="metric-content">
+              <span class="metric-label">Test Complexity</span>
+              <span class="metric-value">{{ metrics()!.testQuality.testComplexity }} lines</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">🔍</div>
+            <div class="metric-content">
+              <span class="metric-label">Assertions/Test</span>
+              <span class="metric-value">{{ metrics()!.testQuality.assertionsPerTest }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copilot Contribution -->
+      <div class="metrics-section">
+        <h2>Copilot Test Contribution</h2>
+        <div class="contribution-stats">
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="icon">🤖</span>
+              <span class="title">Tests Generated by Copilot</span>
+            </div>
+            <div class="stat-value">{{ metrics()!.copilotTestContribution.testsGeneratedByCopilot }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="icon">📝</span>
+              <span class="title">Test Lines Accepted</span>
+            </div>
+            <div class="stat-value">{{ metrics()!.copilotTestContribution.testLinesAccepted }}</div>
+          </div>
+          <div class="stat-card highlight">
+            <div class="stat-header">
+              <span class="icon">📊</span>
+              <span class="title">Contribution Percentage</span>
+            </div>
+            <div class="stat-value">{{ metrics()!.copilotTestContribution.contributionPercentage }}%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Patterns -->
+      <div class="metrics-section">
+        <h2>Most Common Test Patterns</h2>
+        <div class="patterns-list">
+          @for (pattern of metrics()!.copilotTestContribution.mostCommonPatterns; track pattern.language) {
+            <div class="pattern-card">
+              <div class="pattern-header">
+                <span class="language">{{ pattern.language }}</span>
+                <span class="count">{{ pattern.count }} uses</span>
+              </div>
+              <div class="pattern-name">{{ pattern.pattern }}</div>
+              <div class="pattern-examples">
+                @for (example of pattern.examples; track example) {
+                  <code>{{ example }}</code>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Language Statistics -->
+      <div class="metrics-section">
+        <h2>Language Statistics</h2>
+        <div class="language-grid">
+          @for (lang of languageStats(); track lang.language) {
+            <div class="language-card">
+              <div class="language-header">
+                <h3>{{ lang.language }}</h3>
+                <span class="copilot-badge">{{ getCopilotPercentage(lang.copilotTests, lang.totalTests) }}% Copilot</span>
+              </div>
+              <div class="language-stats">
+                <div class="stat-row">
+                  <span class="stat-label">Total Tests:</span>
+                  <span class="stat-value">{{ lang.totalTests }}</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">Copilot Tests:</span>
+                  <span class="stat-value">{{ lang.copilotTests }}</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">Test Files:</span>
+                  <span class="stat-value">{{ lang.files }}</span>
+                </div>
+              </div>
+              <div class="frameworks">
+                <span class="frameworks-label">Frameworks:</span>
+                @for (fw of lang.patterns; track fw.framework) {
+                  <span class="framework-tag">{{ fw.framework }} ({{ fw.count }})</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Test Trends Chart -->
+      <div class="metrics-section">
+        <h2>Test Coverage Trends</h2>
+        <div class="trends-chart">
+          <table class="trends-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Total Tests</th>
+                <th>Passed</th>
+                <th>Failed</th>
+                <th>Copilot Tests</th>
+                <th>Coverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (trend of metrics()!.testTrends.slice(0, 10); track trend.date) {
+                <tr>
+                  <td>{{ trend.date }}</td>
+                  <td>{{ trend.totalTests }}</td>
+                  <td class="success">{{ trend.testsPassed }}</td>
+                  <td class="error">{{ trend.testsFailed }}</td>
+                  <td>{{ trend.copilotGeneratedTests }}</td>
+                  <td>{{ trend.coveragePercentage }}%</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  }
+</div>

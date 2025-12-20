@@ -1,0 +1,359 @@
+.metrics-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 2rem;
+}
+
+.metrics-header {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+  h1 {
+    flex: 1;
+    margin: 0;
+    color: #1a202c;
+    font-size: 1.75rem;
+  }
+
+  .back-btn, .test-metrics-btn {
+    padding: 0.5rem 1rem;
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: all 0.2s;
+
+    &:hover {
+      background: #edf2f7;
+      border-color: #cbd5e0;
+    }
+  }
+
+  .test-metrics-btn {
+    background: #9f7aea;
+    color: white;
+    border-color: #9f7aea;
+
+    &:hover {
+      background: #805ad5;
+      border-color: #805ad5;
+    }
+  }
+
+  .org-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    background: #f7fafc;
+    border-radius: 8px;
+
+    img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+
+    span {
+      font-weight: 500;
+      color: #2d3748;
+    }
+  }
+}
+
+.controls-section {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+  .date-filters {
+    display: flex;
+    gap: 0.5rem;
+
+    button {
+      padding: 0.5rem 1rem;
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+
+      &:hover {
+        background: #edf2f7;
+        border-color: #cbd5e0;
+      }
+
+      &.active {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+      }
+    }
+  }
+
+  .roi-controls {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #4a5568;
+        white-space: nowrap;
+      }
+
+      input {
+        width: 100px;
+        padding: 0.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.875rem;
+
+        &:focus {
+          outline: none;
+          border-color: #667eea;
+        }
+      }
+    }
+  }
+
+  .export-buttons {
+    display: flex;
+    gap: 0.5rem;
+
+    .export-btn {
+      padding: 0.5rem 1rem;
+      background: #48bb78;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+
+      &:hover {
+        background: #38a169;
+        transform: translateY(-1px);
+      }
+    }
+  }
+}
+
+.loading, .error-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #e2e8f0;
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-message {
+  color: #e53e3e;
+}
+
+.metrics-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.roi-summary-card {
+  padding: 2rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+
+  h2 {
+    margin: 0 0 1.5rem 0;
+    color: #1a202c;
+    font-size: 1.5rem;
+  }
+
+  .roi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+
+    .roi-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 1.5rem;
+      background: #f7fafc;
+      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+
+      &.highlight {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: transparent;
+
+        .label, .value {
+          color: white;
+        }
+      }
+
+      .label {
+        font-size: 0.875rem;
+        color: #718096;
+        font-weight: 500;
+      }
+
+      .value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1a202c;
+
+        &.positive, &.success {
+          color: #38a169;
+        }
+
+        &.negative {
+          color: #e53e3e;
+        }
+      }
+    }
+  }
+}
+
+.metrics-section {
+  padding: 2rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+  h2 {
+    margin: 0 0 1.5rem 0;
+    color: #1a202c;
+    font-size: 1.25rem;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+
+    .metric-card {
+      display: flex;
+      gap: 1rem;
+      padding: 1.5rem;
+      background: #f7fafc;
+      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+      transition: all 0.3s;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-color: #667eea;
+      }
+
+      &.highlight {
+        background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+        border-color: transparent;
+
+        .metric-icon {
+          font-size: 2rem;
+        }
+
+        .metric-value {
+          color: #1a202c;
+          font-weight: 700;
+        }
+      }
+
+      .metric-icon {
+        font-size: 1.75rem;
+      }
+
+      .metric-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        flex: 1;
+
+        .metric-label {
+          font-size: 0.875rem;
+          color: #718096;
+          font-weight: 500;
+        }
+
+        .metric-value {
+          font-size: 1.5rem;
+          font-weight: 600;
+          color: #1a202c;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .metrics-container {
+    padding: 1rem;
+  }
+
+  .metrics-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .controls-section {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+
+    .roi-controls {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .export-buttons {
+      flex-direction: column;
+    }
+  }
+
+  .roi-summary-card .roi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .metrics-section .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}

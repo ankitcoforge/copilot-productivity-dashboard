@@ -1,0 +1,267 @@
+<div class="metrics-container">
+  <!-- Header -->
+  <header class="metrics-header">
+    <button class="back-btn" (click)="goBack()">← Back to Dashboard</button>
+    <h1>Productivity Impact Metrics</h1>
+    <button class="test-metrics-btn" (click)="goToTestMetrics()">🧪 Test Metrics</button>
+    @if (selectedOrg) {
+      <div class="org-info">
+        <img [src]="selectedOrg.avatar_url" [alt]="selectedOrg.login" />
+        <span>{{ selectedOrg.login }}</span>
+      </div>
+    }
+  </header>
+
+  <!-- Controls -->
+  <div class="controls-section">
+    <div class="date-filters">
+      <button 
+        [class.active]="dateRange() === '7'"
+        (click)="onDateRangeChange('7')">
+        Last 7 Days
+      </button>
+      <button 
+        [class.active]="dateRange() === '30'"
+        (click)="onDateRangeChange('30')">
+        Last 30 Days
+      </button>
+      <button 
+        [class.active]="dateRange() === '90'"
+        (click)="onDateRangeChange('90')">
+        Last 90 Days
+      </button>
+    </div>
+
+    <div class="roi-controls">
+      <div class="control-group">
+        <label>Number of Seats:</label>
+        <input 
+          type="number" 
+          [(ngModel)]="numberOfSeats" 
+          (change)="recalculateROI()"
+          min="1" />
+      </div>
+      <div class="control-group">
+        <label>Dev Hourly Rate ($):</label>
+        <input 
+          type="number" 
+          [(ngModel)]="developerHourlyRate" 
+          (change)="recalculateROI()"
+          min="1" />
+      </div>
+    </div>
+
+    <div class="export-buttons">
+      <button class="export-btn" (click)="exportJSON()">
+        📥 Export JSON
+      </button>
+      <button class="export-btn" (click)="exportCSV()">
+        📊 Export CSV
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Loading productivity metrics...</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-message">
+      <p>{{ error() }}</p>
+    </div>
+  }
+
+  @if (!loading() && metrics()) {
+    <div class="metrics-content">
+      
+      <!-- ROI Summary Card -->
+      <div class="roi-summary-card">
+        <h2>Return on Investment</h2>
+        <div class="roi-grid">
+          <div class="roi-item highlight">
+            <span class="label">ROI</span>
+            <span class="value" [class.positive]="roiMetrics()!.roi > 0" [class.negative]="roiMetrics()!.roi <= 0">
+              {{ roiMetrics()!.roi }}%
+            </span>
+          </div>
+          <div class="roi-item">
+            <span class="label">Monthly Cost</span>
+            <span class="value">${{ roiMetrics()!.copilotCost }}</span>
+          </div>
+          <div class="roi-item">
+            <span class="label">Time Saved Value</span>
+            <span class="value success">${{ roiMetrics()!.timeSavedValue }}</span>
+          </div>
+          <div class="roi-item">
+            <span class="label">Net Benefit</span>
+            <span class="value" [class.success]="roiMetrics()!.netBenefit > 0" [class.negative]="roiMetrics()!.netBenefit <= 0">
+              ${{ roiMetrics()!.netBenefit }}
+            </span>
+          </div>
+          <div class="roi-item">
+            <span class="label">Break-even</span>
+            <span class="value">{{ roiMetrics()!.breakEvenDays }} days</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Velocity Section -->
+      <div class="metrics-section">
+        <h2>Code Velocity</h2>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon">🚀</div>
+            <div class="metric-content">
+              <span class="metric-label">Total Commits</span>
+              <span class="metric-value">{{ metrics()!.codeVelocity.totalCommits }}</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">🤖</div>
+            <div class="metric-content">
+              <span class="metric-label">With Copilot</span>
+              <span class="metric-value">{{ metrics()!.codeVelocity.commitsWithCopilot }}</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">📈</div>
+            <div class="metric-content">
+              <span class="metric-label">Avg Commits/Day</span>
+              <span class="metric-value">{{ metrics()!.codeVelocity.averageCommitsPerDay }}</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">📝</div>
+            <div class="metric-content">
+              <span class="metric-label">Avg Lines/Commit</span>
+              <span class="metric-value">{{ metrics()!.codeVelocity.averageLinesPerCommit }}</span>
+            </div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-icon">⬆️</div>
+            <div class="metric-content">
+              <span class="metric-label">Velocity Increase</span>
+              <span class="metric-value">{{ metrics()!.codeVelocity.percentageIncrease }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pull Request Metrics Section -->
+      <div class="metrics-section">
+        <h2>Pull Request Performance</h2>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon">🔀</div>
+            <div class="metric-content">
+              <span class="metric-label">Total PRs</span>
+              <span class="metric-value">{{ metrics()!.prMetrics.totalPRs }}</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">⏱️</div>
+            <div class="metric-content">
+              <span class="metric-label">Avg Cycle Time</span>
+              <span class="metric-value">{{ metrics()!.prMetrics.averageCycleTime }}h</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">👀</div>
+            <div class="metric-content">
+              <span class="metric-label">Avg Review Time</span>
+              <span class="metric-value">{{ metrics()!.prMetrics.averageReviewTime }}h</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">✅</div>
+            <div class="metric-content">
+              <span class="metric-label">Merge Rate</span>
+              <span class="metric-value">{{ metrics()!.prMetrics.mergeRate }}%</span>
+            </div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-icon">⚡</div>
+            <div class="metric-content">
+              <span class="metric-label">Cycle Time Reduction</span>
+              <span class="metric-value">{{ metrics()!.prMetrics.cycleTimeReduction }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Output Section -->
+      <div class="metrics-section">
+        <h2>Code Output</h2>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon">➕</div>
+            <div class="metric-content">
+              <span class="metric-label">Lines Added</span>
+              <span class="metric-value">{{ metrics()!.codeOutput.totalLinesAdded }}</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">➖</div>
+            <div class="metric-content">
+              <span class="metric-label">Lines Deleted</span>
+              <span class="metric-value">{{ metrics()!.codeOutput.totalLinesDeleted }}</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">📊</div>
+            <div class="metric-content">
+              <span class="metric-label">Net Change</span>
+              <span class="metric-value">{{ metrics()!.codeOutput.netLinesChanged }}</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">📁</div>
+            <div class="metric-content">
+              <span class="metric-label">Files Modified</span>
+              <span class="metric-value">{{ metrics()!.codeOutput.filesModified }}</span>
+            </div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-icon">🤖</div>
+            <div class="metric-content">
+              <span class="metric-label">Copilot Contribution</span>
+              <span class="metric-value">{{ metrics()!.codeOutput.copilotContribution }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time Savings Section -->
+      <div class="metrics-section">
+        <h2>Time Savings</h2>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon">⏰</div>
+            <div class="metric-content">
+              <span class="metric-label">Total Time Saved</span>
+              <span class="metric-value">{{ metrics()!.timeMetrics.totalTimeSaved }}h</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">📅</div>
+            <div class="metric-content">
+              <span class="metric-label">Avg Time Saved/Day</span>
+              <span class="metric-value">{{ metrics()!.timeMetrics.averageTimeSavedPerDay }}h</span>
+            </div>
+          </div>
+          <div class="metric-card highlight">
+            <div class="metric-icon">📈</div>
+            <div class="metric-content">
+              <span class="metric-label">Productivity Gain</span>
+              <span class="metric-value">{{ metrics()!.timeMetrics.estimatedProductivityGain }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  }
+</div>

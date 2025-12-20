@@ -1,0 +1,78 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="logo-section">
+      <h1>GitHub Copilot</h1>
+      <h2>Productivity Dashboard</h2>
+    </div>
+
+    @if (!showOrgSelection()) {
+      <div class="login-form">
+        <p class="instructions">
+          Enter your GitHub Personal Access Token to get started.
+          <br>
+          <small>Required scopes: <code>copilot</code>, <code>read:org</code>, <code>repo</code></small>
+        </p>
+
+        <div class="form-group">
+          <label for="token">Personal Access Token</label>
+          <input
+            type="password"
+            id="token"
+            [(ngModel)]="token"
+            placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+            (keyup.enter)="onLogin()"
+            [disabled]="loading()"
+            class="token-input"
+          />
+        </div>
+
+        @if (error()) {
+          <div class="error-message">
+            <span class="error-icon">⚠️</span>
+            {{ error() }}
+          </div>
+        }
+
+        <button
+          class="login-button"
+          (click)="onLogin()"
+          [disabled]="loading() || !token()"
+        >
+          @if (loading()) {
+            <span class="spinner"></span>
+            Authenticating...
+          } @else {
+            Login
+          }
+        </button>
+
+        <div class="help-section">
+          <p>Don't have a token?</p>
+          <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">
+            Create a Personal Access Token →
+          </a>
+        </div>
+      </div>
+    } @else {
+      <div class="org-selection">
+        <h3>Select Organization</h3>
+        <p class="instructions">Choose the organization you want to track Copilot metrics for:</p>
+
+        <div class="org-list">
+          @for (org of organizations(); track org.id) {
+            <div class="org-item" (click)="selectOrganization(org)">
+              <img [src]="org.avatar_url" [alt]="org.login" class="org-avatar" />
+              <div class="org-info">
+                <h4>{{ org.login }}</h4>
+                @if (org.description) {
+                  <p>{{ org.description }}</p>
+                }
+              </div>
+              <span class="arrow">→</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
