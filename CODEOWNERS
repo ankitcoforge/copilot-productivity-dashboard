@@ -1,0 +1,15 @@
+# CODEOWNERS
+# This file defines the code owners for the repository.
+# Code owners are automatically requested for review when someone opens a pull request.
+# For more information: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owner for everything in the repo
+# This ensures @ankitcoforge must approve all changes
+* @ankitcoforge
+
+# Specific file patterns (optional - can be customized)
+*.md @ankitcoforge
+*.ts @ankitcoforge
+*.scss @ankitcoforge
+*.html @ankitcoforge
+*.json @ankitcoforge
